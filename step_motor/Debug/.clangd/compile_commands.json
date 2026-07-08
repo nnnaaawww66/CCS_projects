@@ -1,0 +1,12 @@
+[
+   {
+      "directory" : "D:/ti/Projects/step_motor/Debug",
+      "command"   : "clang++ -D__MSPM0G3507__ -D__USE_SYSCONFIG__ -I\"D:/ti/Projects/step_motor\" -I\"D:/ti/Projects/step_motor/Debug\" -I\"D:/ti/ccs2100/mspm0_sdk_2_10_00_04/source/third_party/CMSIS/Core/Include\" -I\"D:/ti/ccs2100/mspm0_sdk_2_10_00_04/source\" -isystem\"D:/ti/ccs2100/ccs/tools/compiler/ti-cgt-armllvm_5.1.1.LTS/include/armv7em-ti-none-eabihf/c++/v1\" -isystem\"D:/ti/ccs2100/ccs/tools/compiler/ti-cgt-armllvm_5.1.1.LTS/include/c++/v1\" -isystem\"D:/ti/ccs2100/ccs/tools/compiler/ti-cgt-armllvm_5.1.1.LTS/lib/clang/22/include\" -isystem\"D:/ti/ccs2100/ccs/tools/compiler/ti-cgt-armllvm_5.1.1.LTS/include/c\" -xc",
+      "file"      : "D:/ti/Projects/step_motor/empty.c"
+   },
+   {
+      "directory" : "D:/ti/Projects/step_motor/Debug",
+      "command"   : "clang++ -D__MSPM0G3507__ -D__USE_SYSCONFIG__ -I\"D:/ti/Projects/step_motor\" -I\"D:/ti/Projects/step_motor/Debug\" -I\"D:/ti/ccs2100/mspm0_sdk_2_10_00_04/source/third_party/CMSIS/Core/Include\" -I\"D:/ti/ccs2100/mspm0_sdk_2_10_00_04/source\" -isystem\"D:/ti/ccs2100/ccs/tools/compiler/ti-cgt-armllvm_5.1.1.LTS/include/armv7em-ti-none-eabihf/c++/v1\" -isystem\"D:/ti/ccs2100/ccs/tools/compiler/ti-cgt-armllvm_5.1.1.LTS/include/c++/v1\" -isystem\"D:/ti/ccs2100/ccs/tools/compiler/ti-cgt-armllvm_5.1.1.LTS/lib/clang/22/include\" -isystem\"D:/ti/ccs2100/ccs/tools/compiler/ti-cgt-armllvm_5.1.1.LTS/include/c\" -xc",
+      "file"      : "D:/ti/Projects/step_motor/Debug/ti_msp_dl_config.c"
+   }
+]
