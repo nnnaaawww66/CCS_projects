@@ -1,94 +1,84 @@
 #include "tracking.h"
 #include "ti_msp_dl_config.h"
-#include "motor.h"
 
-Trk_t trk = {
-    .target  = 20,
-    .gain    = 400,
-    .step    = 10,
-    .min_pwm = 200,
-    .base    = 200,
-    .out_l   = 0,
-    .out_r   = 0,
-    .dir     = DIR_STRAIGHT,
-};
+Trk_t trk = {0};
 
-void Tracking_Init(void)
-{
-    trk.target  = 20;
-    trk.gain    = 400;
-    trk.step    = 10;
-    trk.min_pwm = 200;
-    trk.base    = 200;
-    trk.out_l   = 0;
-    trk.out_r   = 0;
-    trk.dir     = DIR_STRAIGHT;
-}
-
-// 读一个传感器，3次采样多数表决
 static bool read_pin(uint32_t pin)
 {
-    int n = 0;
-    for (int i = 0; i < 3; i++)
-        if (DL_GPIO_readPins(SENSOR_PORT, pin)) n++;
-    return (n >= 2) ? LINE_WHITE : LINE_BLACK;
+    // int n = 0;
+    // for (int i = 0; i < 3; i++) {
+    //     if (DL_GPIO_readPins(SENSOR_PORT, pin)) n++;
+    // }
+    // return (n >= 2) ? 1 : 0;
+    return DL_GPIO_readPins(SENSOR_PORT, pin);
 }
 
-// 读全部传感器 + 计算偏差
-static void read_all(void)
+static void update_sensor(void)
 {
-    trk.sen.l2 = read_pin(PIN_L2);
-    trk.sen.l1 = read_pin(PIN_L1);
-    trk.sen.ct = read_pin(PIN_CT);
-    trk.sen.r1 = read_pin(PIN_R1);
-    trk.sen.r2 = read_pin(PIN_R2);
-
-    // 加权重心：权重 -4 -2 0 2 4，比例因子 250
-    int8_t  s[5] = { trk.sen.l2 == LINE_BLACK, trk.sen.l1 == LINE_BLACK,
-                     trk.sen.ct == LINE_BLACK, trk.sen.r1 == LINE_BLACK,
-                     trk.sen.r2 == LINE_BLACK };
-    int8_t  w[5] = { -4, -2, 0, 2, 4 };
-
-    int32_t sw = 0, sv = 0;
-    for (int i = 0; i < 5; i++) { sw += s[i] * w[i]; sv += s[i]; }
-
-    trk.sen.dev = (sv == 0) ? 0 : (int16_t)((sw * 250) / sv);
-    if (trk.sen.dev > 1000)  trk.sen.dev = 1000;
-    if (trk.sen.dev < -1000) trk.sen.dev = -1000;
+    trk.raw.l2 = read_pin(PIN_L2);
+    trk.raw.l1 = read_pin(PIN_L1);
+    trk.raw.ct = read_pin(PIN_CT);
+    trk.raw.r1 = read_pin(PIN_R1);
+    trk.raw.r2 = read_pin(PIN_R2);
 }
 
 void Tracking_Update(void)
 {
-    // 1. 读传感器
-    read_all();
+    update_sensor();
 
-    // 2. 判断方向
-    if      (trk.sen.dev < -20) trk.dir = DIR_LEFT;
-    else if (trk.sen.dev >  20) trk.dir = DIR_RIGHT;
-    else                         trk.dir = DIR_STRAIGHT;
+    int road[5] = {
+        trk.raw.l2,
+        trk.raw.l1,
+        trk.raw.ct,
+        trk.raw.r1,
+        trk.raw.r2
+    };
 
-    // 3. 编码器调速（用两轮平均速度，只调一个 base，不跟转向打架）
-    int16_t spd_l  = Motor_Left_GetSpeed();
-    int16_t spd_r  = Motor_Right_GetSpeed();
-    int16_t spd_avg = (spd_l + spd_r) / 2;
+    int flag = 0;
+    int sensor_num = 0;
+    for (int i = 0; i < 5; i++) {
+        if (road[i]) {
+            sensor_num++;
+            switch (i) {
+                case 0: flag += -5; break;
+                case 1: flag += -2; break;
+                case 2: flag +=  0; break;
+                case 3: flag +=  2; break;
+                case 4: flag +=  5; break;
+            }
+        }
+    }
 
-    int16_t err    = trk.target - spd_avg;
-    trk.base      += (int16_t)(((int32_t)err * trk.step) / 10);
+    const float BASE_SPEED = 50.0f;
+    const float GAIN = 4.0f;
 
-    if (trk.base < trk.min_pwm) trk.base = trk.min_pwm;
-    if (trk.base > PWM_MAX)     trk.base = PWM_MAX;
+    float left, right;
 
-    // 4. 差速转向
-    //    dev<0 线偏左 → 左转 → 右轮快
-    //    dev>0 线偏右 → 右转 → 左轮快
-    int16_t turn  = (int16_t)(((int32_t)trk.sen.dev * trk.gain) / 1000);
+    if (sensor_num == 0) {
+        return;
+    } else {
+        left  = BASE_SPEED + flag * GAIN;
+        right = BASE_SPEED - flag * GAIN;
+        
+        // 修正方向判断：flag > 0 线偏右 → 右转；flag < 0 线偏左 → 左转
+        if (flag > 2) {
+            trk.dir_code = 4;   // 大幅右转（RIGHT>>>）
+        } else if (flag > 0) {
+            trk.dir_code = 3;   // 微调右转（RIGHT>）
+        } else if (flag < -2) {
+            trk.dir_code = 2;   // 大幅左转（<<<LEFT）
+        } else if (flag < 0) {
+            trk.dir_code = 1;   // 微调左转（<LEFT）
+        } else {
+            trk.dir_code = 0;   // 直行（-FORWARD-）
+        }
+    }
 
-    trk.out_l = trk.base + turn;
-    trk.out_r = trk.base - turn;
+    // if (left  < 0) left  = 0;
+    // if (right < 0) right = 0;
+    // if (left  > 50) left  = 50;
+    // if (right > 50) right = 50;
 
-    // 5. 限幅
-    if (trk.out_l < 0)       trk.out_l = 0;
-    if (trk.out_l > PWM_MAX) trk.out_l = PWM_MAX;
-    if (trk.out_r < 0)       trk.out_r = 0;
-    if (trk.out_r > PWM_MAX) trk.out_r = PWM_MAX;
+    trk.target_l = left;
+    trk.target_r = right;
 }

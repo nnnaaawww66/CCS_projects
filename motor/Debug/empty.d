@@ -86,7 +86,8 @@ empty.o: ../empty.c ti_msp_dl_config.h \
  D:/ti/Projects/motor/oled/oled.h D:/ti/Projects/motor/oled/board.h \
  D:/ti/Projects/motor/decoder/decoder.h \
  D:/ti/Projects/motor/motor/motor.h \
- D:/ti/Projects/motor/tracking/tracking.h
+ D:/ti/Projects/motor/tracking/tracking.h \
+ D:/ti/Projects/motor/pid/pid.h
 ti_msp_dl_config.h:
 D:/ti/ccs2100/mspm0_sdk_2_10_00_04/source/ti/devices/msp/msp.h:
 D:/ti/ccs2100/mspm0_sdk_2_10_00_04/source/ti/devices/DeviceFamily.h:
@@ -175,3 +176,4 @@ D:/ti/Projects/motor/oled/board.h:
 D:/ti/Projects/motor/decoder/decoder.h:
 D:/ti/Projects/motor/motor/motor.h:
 D:/ti/Projects/motor/tracking/tracking.h:
+D:/ti/Projects/motor/pid/pid.h:

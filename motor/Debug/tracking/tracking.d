@@ -83,8 +83,7 @@ tracking/tracking.o: ../tracking/tracking.c ../tracking/tracking.h \
  D:/ti/ccs2100/mspm0_sdk_2_10_00_04/source/ti/driverlib/dl_vref.h \
  D:/ti/ccs2100/mspm0_sdk_2_10_00_04/source/ti/driverlib/dl_wwdt.h \
  D:/ti/ccs2100/mspm0_sdk_2_10_00_04/source/ti/driverlib/m0p/dl_interrupt.h \
- D:/ti/ccs2100/mspm0_sdk_2_10_00_04/source/ti/driverlib/m0p/dl_systick.h \
- D:/ti/Projects/motor/motor/motor.h
+ D:/ti/ccs2100/mspm0_sdk_2_10_00_04/source/ti/driverlib/m0p/dl_systick.h
 ../tracking/tracking.h:
 ti_msp_dl_config.h:
 D:/ti/ccs2100/mspm0_sdk_2_10_00_04/source/ti/devices/msp/msp.h:
@@ -169,4 +168,3 @@ D:/ti/ccs2100/mspm0_sdk_2_10_00_04/source/ti/driverlib/dl_vref.h:
 D:/ti/ccs2100/mspm0_sdk_2_10_00_04/source/ti/driverlib/dl_wwdt.h:
 D:/ti/ccs2100/mspm0_sdk_2_10_00_04/source/ti/driverlib/m0p/dl_interrupt.h:
 D:/ti/ccs2100/mspm0_sdk_2_10_00_04/source/ti/driverlib/m0p/dl_systick.h:
-D:/ti/Projects/motor/motor/motor.h:
